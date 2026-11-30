@@ -1,39 +1,47 @@
 <template>
-  <div
-    class="form-wrapper"
-    v-show="shouldShowForm"
+  <q-dialog
+    :model-value="shouldShowForm"
+    :aria-label="submitTitle"
+    @update:model-value="$emit('close-form')"
   >
-    <form
-      class="form m-4"
-    >
+    <q-card class="form-wrapper">
+      <q-form novalidate @submit="$emit('submit-form')">
+        <q-card-section class="row items-center justify-between no-wrap q-gutter-x-md">
+          <h2 class="text-h6 q-my-none">{{ submitTitle }}</h2>
+          <q-btn
+            class="form__btn-close"
+            icon="close"
+            aria-label="Close form"
+            round
+            flat
+            @click="$emit('close-form')"
+          />
+        </q-card-section>
 
-      <div
-        class="form__btn-close"
-        @click="$emit('close-form')"
-      >
-        <i class="far fa-2x fa-times-circle"></i>
-      </div>
+        <q-card-section class="q-gutter-y-md">
+          <slot />
+          <ErrorsViewer :errors="errors" />
+        </q-card-section>
 
-      <slot></slot>
-
-      <button
-        class="btn btn-info form__btn-submit"
-        @click.prevent="$emit('submit-form')"
-      >
-        {{ submitTitle }}
-      </button>
-
-      <ErrorsViewer
-        :errors="errors"
-      />
-    </form>
-  </div>
+        <q-card-actions align="right" class="q-px-md q-pb-md">
+          <q-btn
+            class="form__btn-submit"
+            type="submit"
+            color="primary"
+            :label="submitTitle"
+            unelevated
+          />
+        </q-card-actions>
+      </q-form>
+    </q-card>
+  </q-dialog>
 </template>
 
 <script>
-import ErrorsViewer from '../ErrorsViewer';
+import ErrorsViewer from '../ErrorsViewer.vue';
 
 export default {
+  emits: ['close-form', 'submit-form'],
   props: {
     shouldShowForm: {
       type: Boolean,
@@ -47,8 +55,6 @@ export default {
       required: true,
     },
   },
-  methods: {
-  },
   components: {
     ErrorsViewer,
   },
@@ -57,35 +63,6 @@ export default {
 
 <style scoped>
 .form-wrapper {
-  position: fixed;
-  border: 1px solid black;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  height: 80vh;
-  width: 70vw;
-  border-radius: 10px;
-  z-index: 20;
-  background: linear-gradient(
-    to left,
-    hsla(221, 42%, 28%, 1),
-    hsla(247, 32%, 49%, 1),
-    hsla(274, 48%, 59%, 1)
-  );
-}
-
-.form__btn-close {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  cursor: pointer;
-}
-
-.form__btn-submit {
-  position: absolute;
-  margin-bottom: 16px;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  width: min(36rem, 100%);
 }
 </style>

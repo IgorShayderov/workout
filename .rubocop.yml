@@ -1,16 +1,16 @@
-require: rubocop-rails
+plugins: rubocop-rails
 
 Layout/LineLength:
   Max: 120
 
-Layout/MethodLength:
+Metrics/MethodLength:
   Max: 25
 
-Layout/BlockLength:
+Metrics/BlockLength:
   Max: 35
 
 Style/Documentation:
   Enabled: false
 
-Layout/AbcSize:
+Metrics/AbcSize:
   Max: 30

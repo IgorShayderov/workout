@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import TrainingProgram from 'components/TrainingProgram';
+import TrainingProgram from '@js/components/TrainingProgram.vue';
 
 const mocks = {
   $router: [],
@@ -7,13 +7,13 @@ const mocks = {
 
 describe('TrainingProgram component', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('dummy new training program', () => {
     test('render title', () => {
       const wrapper = mount(TrainingProgram, {
-        propsData: { trainingProgram: undefined, title: 'New program' },
+        props: { trainingProgram: undefined, title: 'New program' },
       });
       const expected = 'New program';
 
@@ -23,7 +23,7 @@ describe('TrainingProgram component', () => {
     });
 
     test('doesn\'t render training program info block', () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram: undefined, title: '_' } });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram: undefined, title: '_' } });
       const expected = false;
 
       const result = wrapper.find('.training-program-info').exists();
@@ -32,7 +32,10 @@ describe('TrainingProgram component', () => {
     });
 
     test('doesn\'t navigate to exercises board', async () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram: undefined, title: '_' }, mocks });
+      const wrapper = mount(TrainingProgram, {
+        props: { trainingProgram: undefined, title: '_' },
+        global: { mocks },
+      });
       const expected = 0;
 
       await wrapper.trigger('click');
@@ -44,7 +47,7 @@ describe('TrainingProgram component', () => {
 
     test('renders slot', () => {
       const wrapper = mount(TrainingProgram, {
-        propsData: { trainingProgram: undefined, title: '_' },
+        props: { trainingProgram: undefined, title: '_' },
         slots: { body: 'Make new program' },
       });
       const expected = 'Make new program';
@@ -64,7 +67,7 @@ describe('TrainingProgram component', () => {
     };
 
     test('renders training program title', () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram } });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram } });
       const expected = 'First training program';
 
       const result = wrapper.text();
@@ -73,7 +76,7 @@ describe('TrainingProgram component', () => {
     });
 
     test('renders training program location', () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram } });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram } });
       const expected = 'gym';
 
       const result = wrapper.find('.training-program-info').text();
@@ -82,7 +85,7 @@ describe('TrainingProgram component', () => {
     });
 
     test('renders training program exercises count', () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram } });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram } });
       const expected = 'Exercises: 1';
 
       const result = wrapper.find('.training-program-info').text();
@@ -92,7 +95,7 @@ describe('TrainingProgram component', () => {
 
     test('renders stub text when there are no exercises in program', () => {
       const trainingProgram = { exercises: [] };
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram } });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram } });
       const expected = 'No';
 
       const result = wrapper.find('.training-program-info').text();
@@ -101,7 +104,7 @@ describe('TrainingProgram component', () => {
     });
 
     test('on click navigate to exercises board', async () => {
-      const wrapper = mount(TrainingProgram, { propsData: { trainingProgram }, mocks });
+      const wrapper = mount(TrainingProgram, { props: { trainingProgram }, global: { mocks } });
       const expected = {
         name: 'trainingProgramExercises',
         params: { trainingProgramId: trainingProgram.id },

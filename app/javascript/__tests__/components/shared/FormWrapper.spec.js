@@ -1,39 +1,45 @@
-import { mount } from '@vue/test-utils';
-import FormWrapper from 'components/shared/FormWrapper';
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
+import FormWrapper from '@js/components/shared/FormWrapper.vue';
 
 const mountOptions = {
-  propsData: {
+  attachTo: document.body,
+  props: {
     errors: [],
     submitTitle: '_',
+    shouldShowForm: true,
   },
 };
 
 describe('FormWrapper component', () => {
   let wrapper;
+  const body = new DOMWrapper(document.body);
 
-  beforeEach(() => {
+  beforeEach(async () => {
     wrapper = mount(FormWrapper, mountOptions);
+    await flushPromises();
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
-  test.each([
-    [false, false],
-    [true, true],
-  ])('form visibility is %s', async (expected, shouldShowForm) => {
-    await wrapper.setProps({ shouldShowForm });
+  test('form opens when visibility is enabled', async () => {
+    wrapper.unmount();
+    wrapper = mount(FormWrapper, {
+      ...mountOptions,
+      props: { ...mountOptions.props, shouldShowForm: false },
+    });
 
-    const result = wrapper.isVisible();
-
-    expect(result).toBe(expected);
+    expect(body.find('.form-wrapper').exists()).toBe(false);
+    await wrapper.setProps({ shouldShowForm: true });
+    await flushPromises();
+    expect(body.get('.form-wrapper').isVisible()).toBe(true);
   });
 
   test('emit close form on click close button', async () => {
     const expected = 1;
 
-    const closeButton = wrapper.find('.form__btn-close');
+    const closeButton = body.get('.form__btn-close');
 
     await closeButton.trigger('click');
 
@@ -45,9 +51,10 @@ describe('FormWrapper component', () => {
   test('emit submit on click submit button', async () => {
     const expected = 1;
 
-    const submitButton = wrapper.find('.form__btn-submit');
+    const submitButton = body.get('.form__btn-submit');
 
     await submitButton.trigger('click');
+    await flushPromises();
 
     const result = wrapper.emitted('submit-form').length;
 
@@ -59,7 +66,7 @@ describe('FormWrapper component', () => {
 
     await wrapper.setProps({ submitTitle: expected });
 
-    const submitButton = wrapper.find('.form__btn-submit');
+    const submitButton = body.get('.form__btn-submit');
     const result = submitButton.text();
 
     expect(result).toBe(expected);

@@ -25,7 +25,10 @@ feature 'Admin can delete exercises', "
           click_button 'Delete'
         end
 
-        page.driver.browser.switch_to.alert.accept
+        within '[role="dialog"]' do
+          expect(page).to have_content 'Delete exercise?'
+          click_button 'Delete'
+        end
 
         expect(page).to_not have_content(exercise.title)
       end

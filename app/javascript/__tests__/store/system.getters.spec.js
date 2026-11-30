@@ -1,4 +1,4 @@
-import system from 'store/system';
+import system from '@js/store/system';
 
 const { getters } = system;
 
@@ -22,15 +22,6 @@ describe('vuex system module getters', () => {
       const state = { rootPath: 'path' };
 
       expect(getters.getRootPath(state)).toBe(expected);
-    });
-  });
-
-  describe('getWrapperStatus', () => {
-    test('returns wrapper status', () => {
-      const expected = false;
-      const state = { showWrapper: false };
-
-      expect(getters.getWrapperStatus(state)).toBe(expected);
     });
   });
 

@@ -1,102 +1,64 @@
-import { mount, createLocalVue } from '@vue/test-utils';
-import TheNavigation from 'components/TheNavigation';
-import Vuex from 'vuex';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { createStore } from 'vuex';
+import TheNavigation from '@js/components/TheNavigation.vue';
 
-const localVue = createLocalVue();
+const views = [
+  ['/', 'root'],
+  ['/calendar', 'calendar'],
+  ['/profile', 'profile'],
+  ['/admin', 'adminPanelExercises'],
+];
 
-localVue.use(Vuex);
+async function mountNavigation(admin = true) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: views.map(([path, name]) => ({ path, name, component: { render: () => null } })),
+  });
+  await router.push('/');
 
-const modules = {
-  system: {
-    namespaced: true,
-  },
-};
-const getters = {
-  'system/getRootPath': jest.fn(),
-  'system/getUserInfo': jest.fn(() => ({})),
-};
-const vuexOptions = {
-  modules,
-  getters,
-};
-const mocks = {
-  $route: {
-    name: ''
-  },
-  $router: {
-    push: jest.fn(),
-  },
-};
-const mountOptions = {
-  localVue,
-  mocks,
-};
-
-describe('TheNavigation component', () => {
-  afterEach(() => {
-    jest.clearAllMocks();
+  const store = createStore({
+    modules: {
+      system: {
+        namespaced: true,
+        getters: {
+          getRootPath: () => '/',
+          getToken: () => 'csrf-token',
+          getUserInfo: () => ({ admin }),
+        },
+      },
+    },
   });
 
-  test.each([
-    [false, false],
-    [true, true]
-  ])('link to admin panel exists is %s when use admin is %s', (expected, isAdmin) => {
-    getters['system/getUserInfo'].mockImplementation(() => ({ admin: isAdmin }));
+  const wrapper = mount(TheNavigation, { global: { plugins: [router, store] } });
+  return { router, wrapper };
+}
 
-    const store = new Vuex.Store(vuexOptions);
-    const wrapper = mount(TheNavigation, { store, ...mountOptions });
+describe('TheNavigation', () => {
+  test.each([true, false])('shows the admin link when admin is %s', async (admin) => {
+    const { wrapper } = await mountNavigation(admin);
 
-    const adminPanelLink = wrapper.find('.toolbar__link[href=\'admin-panel\']');
-    const result = adminPanelLink.exists();
-
-    expect(result).toBe(expected);
+    expect(wrapper.find('a[href="/admin"]').exists()).toBe(admin);
   });
 
-  describe('navigation', () => {
-    afterEach(() => {
-      mocks.$route.name = '';
-    });
+  test.each(views)('navigates to %s', async (path, routeName) => {
+    const { router, wrapper } = await mountNavigation();
 
-    test.each([
-      ['root', 'root'],
-      ['calendar', 'calendar'],
-      ['profile', 'profile'],
-      ['admin-panel', 'adminPanelExercises']
-    ])('%s link navigates to %s', async (href, routeName) => {
-      getters['system/getUserInfo'].mockImplementation(() => ({ admin: true }));
+    await router.push(path === '/' ? '/profile' : '/');
+    await flushPromises();
+    await wrapper.get(`a[href="${path}"]`).trigger('click');
+    await flushPromises();
 
-      const store = new Vuex.Store(vuexOptions);
-      const wrapper = mount(TheNavigation, { store, ...mountOptions });
-      const expected = { name: routeName };
-  
-      const link = wrapper.find(`.toolbar__link[href=\'${href}\']`);
-  
-      await link.trigger('click');
-  
-      const result = mocks.$router.push;
+    expect(router.currentRoute.value.name).toBe(routeName);
+    expect(wrapper.get(`a[href="${path}"]`).attributes('aria-current')).toBe('page');
+  });
 
-      expect(result).toHaveBeenCalledWith(expected);
-    });
+  test('signs out through the Rails session route', async () => {
+    const { wrapper } = await mountNavigation();
 
-    test.each([
-      ['root', 'root'],
-      ['calendar', 'calendar'],
-      ['profile', 'profile'],
-      ['admin-panel', 'adminPanelExercises']
-    ])('%s link does not navigates to %s when is on same route', async (href, routeName) => {
-      getters['system/getUserInfo'].mockImplementation(() => ({ admin: true }));
-      mocks.$route.name = routeName;
-
-      const store = new Vuex.Store(vuexOptions);
-      const wrapper = mount(TheNavigation, { store, ...mountOptions });
-
-      const link = wrapper.find(`.toolbar__link[href=\'${href}\']`);
-
-      await link.trigger('click');
-
-      const result = mocks.$router.push;
-
-      expect(result).not.toHaveBeenCalled();
-    });
+    const form = wrapper.get('form[action="/users/sign_out"]');
+    expect(form.attributes('method')).toBe('post');
+    expect(form.get('input[name="_method"]').element.value).toBe('delete');
+    expect(form.get('input[name="authenticity_token"]').element.value).toBe('csrf-token');
   });
 });

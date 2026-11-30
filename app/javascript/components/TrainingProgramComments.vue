@@ -1,62 +1,48 @@
 <template>
-  <div class="training-program-comments">
-    <h2>Comments</h2>
+  <q-card tag="section" class="training-program-comments" flat bordered>
+    <q-card-section>
+      <h2 class="text-h6 q-mt-none q-mb-sm">Comments</h2>
 
-    <ul class="training-program-comments__list">
-      <li
-        v-for="comment in comments"
-        :key="comment.id"
-      >
-        {{ comment.body }}
-      </li>
-    </ul>
+      <q-list v-if="comments.length" tag="ul" class="training-program-comments__list q-pa-none q-mb-md" separator>
+        <q-item v-for="comment in comments" :key="comment.id" tag="li" class="q-px-none">
+          <q-item-section>{{ comment.body }}</q-item-section>
+        </q-item>
+      </q-list>
 
-    <button
-      v-show="!showNewCommentForm"
-      class="btn btn-info"
-      @click="showNewCommentForm = true"
-    >
-      Add new comment
-    </button>
+      <q-btn
+        v-if="!showNewCommentForm"
+        color="primary"
+        label="Add new comment"
+        no-caps
+        outline
+        @click="showNewCommentForm = true"
+      />
 
-    <div
-      v-show="showNewCommentForm"
-      class="new-comment"
-    >
-      <label>
-        <span>New comment:</span><br>
-
-        <textarea
-          class="new-comment__text"
-          cols="30" rows="3"
+      <q-form v-else class="new-comment q-gutter-y-md" @submit="addComment">
+        <q-input
           v-model="newComment"
-        >
-        </textarea>
-      </label>
-      <br>
+          class="new-comment__text"
+          aria-label="New comment:"
+          label="New comment:"
+          type="textarea"
+          rows="3"
+          outlined
+        />
 
-      <button
-        class="btn btn-info mb-4"
-        @click="addComment"
-      >
-        Add comment
-      </button>
-
-      <button
-        class="btn btn-info mb-4 ml-2"
-        @click="showNewCommentForm = false"
-      >
-        Close
-      </button>
-    </div>
-
-  </div>
+        <div class="row q-gutter-x-sm">
+          <q-btn type="submit" color="primary" label="Add comment" no-caps />
+          <q-btn flat label="Close" no-caps @click="showNewCommentForm = false" />
+        </div>
+      </q-form>
+    </q-card-section>
+  </q-card>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex';
 
 export default {
+  emits: ['clear-errors', 'comment-error'],
   props: {
     trainingProgramId: {
       type: String,
@@ -69,49 +55,42 @@ export default {
       showNewCommentForm: false,
     };
   },
-  created() {
-    if (this.comments.length === 0) {
-      this.loadTrainingProgramComments(this.trainingProgramId);
-    }
+  watch: {
+    trainingProgramId: {
+      immediate: true,
+      handler(trainingProgramId) {
+        this.newComment = '';
+        this.showNewCommentForm = false;
+
+        if (this.comments.length === 0) {
+          this.loadTrainingProgramComments(trainingProgramId);
+        }
+      },
+    },
   },
   methods: {
-    ...mapActions('trainingPrograms',
-        ['loadTrainingProgramComments', 'saveComment'],
-    ),
+    ...mapActions('trainingPrograms', ['loadTrainingProgramComments', 'saveComment']),
     addComment() {
       this.$emit('clear-errors');
+
       this.saveComment({
-        comment: {
-          body: this.newComment,
-        },
+        comment: { body: this.newComment },
         trainingProgramId: this.trainingProgramId,
-      })
-          .then((data) => {
-            if (Object.prototype.hasOwnProperty.call(data, 'errors')) {
-              this.$emit('comment-error', data.errors);
-            }
-          });
+      }).then((data) => {
+        if (data.errors) {
+          this.$emit('comment-error', data.errors);
+        }
+      });
+
       this.newComment = '';
       this.showNewCommentForm = false;
     },
   },
   computed: {
-    ...mapGetters('trainingPrograms',
-        ['getCommentsByTrainingProgramId'],
-    ),
+    ...mapGetters('trainingPrograms', ['getCommentsByTrainingProgramId']),
     comments() {
-      return this.getCommentsByTrainingProgramId(this.trainingProgramId);
+      return this.getCommentsByTrainingProgramId(this.trainingProgramId) ?? [];
     },
   },
 };
 </script>
-
-<style scoped>
-.training-program-comments {
-    margin: 0 2vw;
-}
-
-.new-comment__text {
-  resize: none;
-}
-</style>

@@ -1,0 +1,11 @@
+.git
+.bundle
+.env*
+config/master.key
+node_modules
+coverage
+log/*
+tmp/*
+storage/*
+public/assets
+public/vite*

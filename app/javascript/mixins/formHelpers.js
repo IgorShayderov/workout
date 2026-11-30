@@ -1,4 +1,5 @@
 export default {
+  emits: ['close-form'],
   props: {
     shouldShowForm: {
       type: Boolean,
@@ -16,25 +17,7 @@ export default {
       this.clearErrors();
     },
     clearForm() {
-      Object.keys(this.formData).map((field) => {
-        switch (typeof field) {
-          case 'string':
-            field = '';
-            break;
-          case 'number':
-            field = 0;
-            break;
-          case 'object':
-            if (Array.isArray(field)) {
-              field = [];
-            } else {
-              field = {};
-            }
-            break;
-          default:
-            console.error('Unhandled type of the field.');
-        }
-      });
+      this.formData = this.$options.data.call(this).formData;
     },
     clearErrors() {
       this.errors = [];

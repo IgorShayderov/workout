@@ -13,21 +13,21 @@ feature 'User can create training program', "
     background do
       sign_in(user)
       visit root_path
-      click_link 'Make new program'
+      click_button 'Make new program'
     end
 
     context 'tries to create training program' do
       scenario 'with valid attributes' do
         fill_in 'Title', with: 'New program title'
         fill_in 'Description', with: 'Training program description'
-        find(:css, '.form-wrapper form').choose('Outdoors')
+        find('[role="radio"]', text: 'Outdoors').click
         click_on 'Create'
 
         expect(page).to have_content 'New program title'
       end
 
       scenario 'with invalid attributes' do
-        find(:css, '.form-wrapper form').choose('Outdoors')
+        find('[role="radio"]', text: 'Outdoors').click
         click_on 'Create'
 
         within '.form-wrapper .errors-viewer' do

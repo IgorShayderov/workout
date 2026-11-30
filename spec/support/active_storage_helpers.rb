@@ -5,11 +5,13 @@ module ActiveStorageHelpers
     filename: 'alphabet.jpg',
     content_type: 'image/jpg'
   )
-    ActiveStorage::Blob.create_after_upload!(
-      io: file_fixture(filename).open,
-      filename: filename,
-      content_type: content_type
-    )
+    file_fixture(filename).open do |io|
+      ActiveStorage::Blob.create_and_upload!(
+        io: io,
+        filename: filename,
+        content_type: content_type
+      )
+    end
   end
 end
 

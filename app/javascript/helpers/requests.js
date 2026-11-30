@@ -4,9 +4,9 @@
  * @return {Object} - response body in JSON
  */
 export function checkForError(response) {
-  if (!response.ok) {
-    throw Error(response.statusText);
-  }
+    if (!response.ok) {
+        throw Error(response.statusText);
+    }
 
-  return response.json();
+    return response.json();
 }

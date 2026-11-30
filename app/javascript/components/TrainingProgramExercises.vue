@@ -1,99 +1,93 @@
 <template>
-  <div
-    class="exercises-addition"
-  >
-    <h1 class="text-center">Exercises</h1>
-    <div class="exercises-slider">
+  <section class="exercises-addition q-pa-md">
+    <h1 class="text-h4 text-weight-medium q-mt-none q-mb-md">Exercises</h1>
 
-        <div class="exercises-slider__roll-previous">
-            <i class="fas fa-arrow-left fa-4x"></i>
-        </div>
-
-        <div class="exercises-list">
-          <ExerciseView
-            v-for="exercise in exercisesList"
-            :key="exercise.id"
-            :title="exercise.title"
-            :id="exercise.id"
-            :data-id="exercise.id"
-            @selected-exercise="addExerciseToList"
-            @unselected-exercise="removeExerciseFromList"
-          />
-        </div>
-
-        <div class="exercises-slider__roll-next">
-          <i class="fas fa-arrow-right fa-4x"></i>
-        </div>
-
+    <div class="exercises-list q-mb-lg">
+      <ExerciseView
+        v-for="exercise in getExercises"
+        :key="exercise.id"
+        :title="exercise.title"
+        :data-id="exercise.id"
+        :selected="selectedExerciseIds.has(exercise.id)"
+        @toggle-exercise="toggleExercise(exercise.id)"
+      />
     </div>
 
-    <ErrorsViewer
-      :showErrors="showErrors"
-      :errors="errors"
-    />
+    <ErrorsViewer :errors="errors" />
 
-    <div class="exercises">
-      <div class="picked-exercises">
-        <h2>Picked exercises</h2>
+    <div class="row q-col-gutter-md q-mb-md">
+      <section class="col-12 col-sm-6">
+        <q-card flat bordered class="picked-exercises full-height">
+          <q-card-section>
+            <h2 class="text-h6 q-mt-none q-mb-sm">Picked exercises</h2>
+            <ol v-if="selectedExercises.length" class="picked-exercises__list q-pl-md q-mb-none">
+              <li v-for="exercise in selectedExercises" :key="exercise.id">{{ exercise.title }}</li>
+            </ol>
+          </q-card-section>
+          <q-card-actions class="q-px-md q-pb-md">
+            <q-btn
+              :disable="selectedExerciseIds.size === 0"
+              color="primary"
+              label="Confirm"
+              no-caps
+              @click="saveExercises"
+            />
+          </q-card-actions>
+        </q-card>
+      </section>
 
-        <ol class="picked-exercises__list">
-          <li
-            v-for="(selectedExercise, index) in selectedExercises"
-            :key="index"
-          >
-            {{ selectedExercise.title }}
-          </li>
-        </ol>
-
-        <button
-          class="btn btn-info"
-          :disabled="!this.selectedExercises.length"
-          @click="saveExercises"
-        >
-          Confirm
-        </button>
-      </div>
-
-      <div class="program-exercises">
-        <h2>Program exercises</h2>
-
-        <ol class="program-exercises__list">
-          <li
-            v-for="(exercise, index) in trainingProgramExercises"
-            :key="index"
-            class="program-exercises__list-item"
-            :data-test-id="exercise.id"
-          >
-            <span>{{ exercise.title }}</span>
-
-            <span
-              class="program-exercises__delete-item"
-              @click="deleteExercise(exercise)"
-            >
-              <i class="fas fa-times"></i>
-            </span>
-          </li>
-        </ol>
-      </div>
+      <section class="col-12 col-sm-6">
+        <q-card flat bordered class="program-exercises full-height">
+          <q-card-section>
+            <h2 class="text-h6 q-mt-none q-mb-sm">Program exercises</h2>
+            <ol v-if="trainingProgramExercises.length" class="program-exercises__list q-pl-md q-mb-none">
+              <li
+                v-for="exercise in trainingProgramExercises"
+                :key="exercise.training_program_exercise_id"
+                class="program-exercises__list-item"
+                :data-test-id="exercise.id"
+              >
+                <div class="program-exercises__item">
+                  <span>{{ exercise.title }}</span>
+                  <q-btn
+                    class="program-exercises__delete-item"
+                    :aria-label="`Remove ${exercise.title}`"
+                    color="negative"
+                    icon="delete_outline"
+                    flat
+                    round
+                    @click="deleteExercise(exercise)"
+                  />
+                </div>
+              </li>
+            </ol>
+          </q-card-section>
+        </q-card>
+      </section>
     </div>
 
     <TrainingProgramComments
-      :trainingProgramId="trainingProgramId.toString()"
-      @comment-error="handleCommentError($event)"
+      :training-program-id="trainingProgramId.toString()"
+      @comment-error="errors = $event"
       @clear-errors="clearErrors"
     />
-
-  </div>
+  </section>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex';
 
-import ExerciseView from './ExerciseView';
-import ErrorsViewer from './ErrorsViewer';
-import TrainingProgramComments from './TrainingProgramComments';
+import ExerciseView from './ExerciseView.vue';
+import ErrorsViewer from './ErrorsViewer.vue';
+import TrainingProgramComments from './TrainingProgramComments.vue';
 
 export default {
+  components: {
+    ExerciseView,
+    ErrorsViewer,
+    TrainingProgramComments,
+  },
+  inject: ['showFlashMessage'],
   beforeRouteEnter(to, from, next) {
     next((vm) => {
       if (vm.getExercises.length === 0) {
@@ -101,9 +95,9 @@ export default {
       }
     });
   },
-  beforeRouteLeave(to, from, next) {
+  beforeRouteUpdate() {
+    this.selectedExerciseIds.clear();
     this.clearErrors();
-    next();
   },
   props: {
     trainingProgramId: {
@@ -113,133 +107,71 @@ export default {
   },
   data() {
     return {
-      selectedExercises: [],
-      showErrors: false,
+      selectedExerciseIds: new Set(),
       errors: [],
     };
   },
   methods: {
-    ...mapActions('trainingPrograms',
-        ['processTrainingProgramExercises', 'deleteExerciseFromProgram'],
-    ),
-    ...mapActions('adminPanel',
-        ['loadExercises'],
-    ),
-    handleCommentError(errors) {
-      this.errors = errors;
-      this.showErrors = true;
-    },
+    ...mapActions('trainingPrograms', ['processTrainingProgramExercises', 'deleteExerciseFromProgram']),
+    ...mapActions('adminPanel', ['loadExercises']),
     clearErrors() {
       this.errors = [];
-      this.showErrors = false;
     },
-    addExerciseToList(exerciseId) {
-      const exerciseToAdd = this.getExerciseById(exerciseId);
-
-      this.selectedExercises.push(exerciseToAdd);
-    },
-    removeExerciseFromList(exerciseId) {
-      const exerciseIndex = this.selectedExercises.findIndex((exercise) => exercise.id === exerciseId);
-
-      this.selectedExercises.splice(exerciseIndex, 1);
-    },
-    clearSelectedExercisesList() {
-      const selectedExercisesNodes = document.querySelectorAll('.training-program-exercise_selected');
-
-      selectedExercisesNodes.forEach((selectedExerciseNode) => {
-        selectedExerciseNode.classList.remove('training-program-exercise_selected');
-      });
-
-      this.selectedExercises = [];
+    toggleExercise(exerciseId) {
+      if (this.selectedExerciseIds.has(exerciseId)) {
+        this.selectedExerciseIds.delete(exerciseId);
+      } else {
+        this.selectedExerciseIds.add(exerciseId);
+      }
     },
     saveExercises() {
       this.clearErrors();
 
-      const exercises = this.selectedExercises.map((selectedExercise) => {
-        return {
-          exercise_id: selectedExercise.id,
-        };
-      });
+      const exercises = Array.from(this.selectedExerciseIds, (id) => ({ exercise_id: id }));
 
       this.processTrainingProgramExercises({
         trainingProgramId: this.trainingProgramId,
         exercises,
-      })
-          .then((data) => {
-            if (data.errors) {
-              this.errors = data.errors;
-              this.showErrors = true;
-            }
+      }).then((data) => {
+        if (data.errors) {
+          this.errors = data.errors;
+        }
 
-            this.clearSelectedExercisesList();
-          });
+        this.selectedExerciseIds.clear();
+      });
     },
     deleteExercise(exercise) {
       this.deleteExerciseFromProgram({
         trainingProgramId: this.trainingProgramId,
         trainingProgramExerciseId: exercise.training_program_exercise_id,
-      })
-          .then(() => {
-            const messageAfterDelete = `Exercise ${exercise.title} has been successfully deleted`;
-
-            this.$root.$emit('flash-message', messageAfterDelete);
-          });
+      }).then(() => {
+        this.showFlashMessage(`Exercise ${exercise.title} has been successfully deleted`);
+      });
     },
   },
   computed: {
-    ...mapGetters('trainingPrograms',
-        ['getTrainingProgramById', 'getAvailableExercises', 'getAvailableExerciseById'],
-    ),
-    ...mapGetters('adminPanel',
-        ['getExercises', 'getExerciseById'],
-    ),
-    exercisesList() {
-      return this.getExercises.slice(0, 5);
+    ...mapGetters('trainingPrograms', ['getTrainingProgramById']),
+    ...mapGetters('adminPanel', ['getExercises', 'getExerciseById']),
+    selectedExercises() {
+      return Array.from(this.selectedExerciseIds, this.getExerciseById);
     },
     trainingProgramExercises() {
-      const trainingProgram = this.getTrainingProgramById(this.trainingProgramId);
-
-      if (trainingProgram.exercises) {
-        return trainingProgram.exercises;
-      }
-
-      return [];
+      return this.getTrainingProgramById(this.trainingProgramId)?.exercises ?? [];
     },
-  },
-  components: {
-    ExerciseView,
-    ErrorsViewer,
-    TrainingProgramComments,
   },
 };
 </script>
 
 <style scoped>
-.exercises-slider {
-  display: flex;
-  justify-content: space-between;
-  margin: 2vh;
-  width: 500px;
-  min-width: 500px;
-}
-
 .exercises-list {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.exercises-slider__roll-next,
-.exercises-slider__roll-previous {
-  align-self: center;
-  margin: 0 2vw;
-  cursor: pointer;
-}
-
-.picked-exercises, .program-exercises {
-  margin: 0 2vw;
-}
-
-.program-exercises__delete-item {
-  cursor: pointer;
-  margin-left: 3px;
+.program-exercises__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 </style>

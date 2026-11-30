@@ -1,11 +1,11 @@
-import actions from 'store/training_programs/training_programs_actions';
+import actions from '@js/store/training_programs/training_programs_actions';
 import axios from 'axios';
 
-jest.mock('axios', () => jest.fn());
+vi.mock('axios', () => ({ default: vi.fn() }));
 
 const rootGetters = {};
 const getters = {
-  getTrainingProgramById: jest.fn(),
+  getTrainingProgramById: vi.fn(),
 };
 
 describe('vuex training programs module actions', () => {
@@ -13,7 +13,7 @@ describe('vuex training programs module actions', () => {
     commit.mockClear();
     axios.mockClear();
   });
-  const commit = jest.fn();
+  const commit = vi.fn();
 
   describe('deleteExerciseFromProgram', () => {
     const data = {

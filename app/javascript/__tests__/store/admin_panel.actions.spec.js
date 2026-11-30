@@ -1,7 +1,7 @@
-import adminPanel from 'store/admin_panel';
+import adminPanel from '@js/store/admin_panel';
 import axios from 'axios';
 
-jest.mock('axios', () => jest.fn());
+vi.mock('axios', () => ({ default: vi.fn() }));
 
 const { actions } = adminPanel;
 const rootGetters = {};
@@ -11,7 +11,7 @@ describe('vuex admin_panel module actions', () => {
     commit.mockClear();
     axios.mockClear();
   });
-  const commit = jest.fn();
+  const commit = vi.fn();
 
   describe('createAndSaveExercise', () => {
     const exerciseData = {};

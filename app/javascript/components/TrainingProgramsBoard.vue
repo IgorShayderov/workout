@@ -1,71 +1,48 @@
 <template>
-  <div>
-    <h1 class="text-center mb-4">
-      Workout
-    </h1>
+  <section class="program-board">
+    <header class="program-board__header">
+      <h1 class="text-h4 q-my-none">Training programs</h1>
+      <q-btn
+        unelevated
+        no-caps
+        color="primary"
+        icon="add"
+        label="Make new program"
+        @click="shouldShowForm = true"
+      />
+    </header>
 
-    <div class="training-programs">
+    <div v-if="getTrainingPrograms.length" class="training-programs">
       <TrainingProgram
         v-for="trainingProgram in getTrainingPrograms"
         :key="trainingProgram.id"
         :trainingProgram="trainingProgram"
         :data-id="trainingProgram.id"
       />
-
-      <TrainingProgram
-        class="text-center"
-        :title="'New program'"
-      >
-        <template v-slot:body>
-          <a
-            class="training-program_create"
-            @click.prevent="showForm"
-            href="new_training_program"
-          >
-            Make new program
-          </a>
-        </template>
-      </TrainingProgram>
-
     </div>
+    <q-banner v-else rounded class="bg-white">No training programs yet</q-banner>
 
     <TrainingProgramForm
       :shouldShowForm="shouldShowForm"
-      @close-form="closeForm"
+      @close-form="shouldShowForm = false"
     />
-
-  </div>
+  </section>
 </template>
 
 <script>
-import { mapGetters, mapActions } from 'vuex';
+import { mapGetters } from 'vuex';
 
-import TrainingProgram from './TrainingProgram';
-import TrainingProgramForm from './TrainingProgramForm';
+import TrainingProgram from './TrainingProgram.vue';
+import TrainingProgramForm from './TrainingProgramForm.vue';
 
 export default {
-  data: function() {
+  data() {
     return {
       shouldShowForm: false,
     };
   },
-  methods: {
-    ...mapActions('system',
-        ['showWrapper', 'hideWrapper'],
-    ),
-    showForm() {
-      this.shouldShowForm = true;
-      this.showWrapper();
-    },
-    closeForm() {
-      this.shouldShowForm = false;
-      this.hideWrapper();
-    },
-  },
   computed: {
-    ...mapGetters('trainingPrograms',
-        ['getTrainingPrograms'],
-    ),
+    ...mapGetters('trainingPrograms', ['getTrainingPrograms']),
   },
   components: {
     TrainingProgram,
@@ -75,9 +52,23 @@ export default {
 </script>
 
 <style scoped>
-.training-programs {
+.program-board__header {
   display: flex;
-  margin: 0 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
 }
 
+.training-programs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.program-board {
+  max-width: 72rem;
+  margin-inline: auto;
+}
 </style>

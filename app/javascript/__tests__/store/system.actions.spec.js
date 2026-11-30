@@ -1,4 +1,4 @@
-import system from 'store/system';
+import system from '@js/store/system';
 
 const { actions } = system;
 
@@ -7,26 +7,10 @@ describe('vuex system module actions', () => {
     commit.mockClear();
   });
 
-  const commit = jest.fn();
-
-  describe('showWrapper', () => {
-    test('calls SHOW_WRAPPER mutation', () => {
-      actions.showWrapper({ commit });
-
-      expect(commit).toBeCalledWith('SHOW_WRAPPER');
-    });
-  });
-
-  describe('hideWrapper', () => {
-    test('calls HIDE_WRAPPER mutation', () => {
-      actions.hideWrapper({ commit });
-
-      expect(commit).toBeCalledWith('HIDE_WRAPPER');
-    });
-  });
+  const commit = vi.fn();
 
   describe('saveToken', () => {
-    test('calls HIDE_WRAPPER mutation', () => {
+    test('calls SAVE_TOKEN mutation', () => {
       const token = '_';
 
       actions.saveToken({ commit }, token);

@@ -1,6 +1,6 @@
 import actions from './training_programs/training_programs_actions';
 
-const trainingPrograms = gon.training_programs || [];
+const trainingPrograms = globalThis.gon?.training_programs ?? [];
 
 export default {
   namespaced: true,

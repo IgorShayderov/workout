@@ -1,94 +1,42 @@
 <template>
-  <div id="app">
-      <FlashMessage
-        :text="flashMessage"
-        :shouldBeDisplayed="shouldShowFlashMessage"
-        @hide-flash-message="hideFlashMessage"
-      />
+  <q-layout view="hHh lpR fFf" class="workout-layout">
+    <q-header bordered class="workout-header">
+      <TheNavigation />
+    </q-header>
 
-    <TheNavigation/>
-
-    <router-view></router-view>
-
-    <TheWrapper :showWrapper="getWrapperStatus"/>
-  </div>
+    <q-page-container>
+      <q-page class="workout-page">
+        <main>
+          <router-view />
+        </main>
+      </q-page>
+    </q-page-container>
+  </q-layout>
 </template>
 
 <script>
-import { mapGetters, mapActions } from 'vuex';
-
-import FlashMessage from './components/FlashMessage';
-import TheWrapper from './components/TheWrapper';
-import TheNavigation from './components/TheNavigation';
+import { mapActions } from 'vuex';
+import TheNavigation from './components/TheNavigation.vue';
 
 export default {
+  components: { TheNavigation },
+  provide() {
+    return { showFlashMessage: this.showFlashMessage };
+  },
   created() {
-    this.$root.$on('flash-message', (message) => {
-      this.showFlashMessage(message);
-    });
-
-    if (document.referrer.includes('/users/sign_in')) {
-      window.setTimeout(() => {
-        this.showFlashMessage('You have successfully logged in');
-      }, 0);
-    }
-
-    // saving csrf-token into vuex
-    const tokenNode = document.querySelector('meta[name=\'csrf-token\']');
-    let token = '';
-
-    if (tokenNode) {
-      token = tokenNode.content;
-    }
-
+    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     this.saveToken(token);
   },
-  data() {
-    return {
-      flashMessage: '',
-      shouldShowFlashMessage: false,
-    };
+  mounted() {
+    if (document.referrer.includes('/users/sign_in')) {
+      this.showFlashMessage('You have successfully logged in');
+    }
   },
   methods: {
-    ...mapActions('system',
-        ['saveToken'],
-    ),
+    ...mapActions('system', ['saveToken']),
     showFlashMessage(message) {
-      this.flashMessage = message;
-      this.shouldShowFlashMessage = true;
+      this.$q.notify({ message, timeout: 5000, attrs: { role: 'status' } });
     },
-    hideFlashMessage() {
-      this.flashMessage = '';
-      this.shouldShowFlashMessage = false;
-    },
-  },
-  computed: {
-    ...mapGetters('system',
-        ['getWrapperStatus'],
-    ),
-  },
-  components: {
-    FlashMessage,
-    TheWrapper,
-    TheNavigation,
   },
 };
 </script>
-
-<style lang="scss">
-$highlight-color: hsla(311, 98%, 34%, 1);
-
-:export {
-  hightlightColor: $highlight-color;
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: $highlight-color;
-  font-weight: bold;
-}
-
-</style>

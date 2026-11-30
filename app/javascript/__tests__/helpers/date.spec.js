@@ -1,4 +1,4 @@
-import { daysInMonth, splitTimeDate } from 'helpers/dates';
+import { daysInMonth, splitTimeDate } from '@js/helpers/dates';
 
 describe('Dates helper', () => {
   describe('function daysInMonth', () => {
