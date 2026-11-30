@@ -38,10 +38,9 @@ export default {
         axios({
           method: 'post',
           url: '/exercises',
-          baseUrl: rootGetters['system/getRootPath'],
+          baseURL: rootGetters['system/getRootPath'],
           data: exerciseData,
           headers: {
-            'Content-Type': 'multipart/form-data',
             'X-CSRF-Token': rootGetters['system/getToken'],
             'Accept': 'application/json',
           },
@@ -67,7 +66,7 @@ export default {
       axios({
         method: 'delete',
         url: `/exercises/${id}`,
-        baseUrl: rootGetters['system/getRootPath'],
+        baseURL: rootGetters['system/getRootPath'],
         headers: rootGetters['system/getHeadersJSON'],
       })
           .then((response) => {
@@ -83,7 +82,7 @@ export default {
       axios({
         method: 'get',
         url: '/exercises',
-        baseUrl: rootGetters['system/getRootPath'],
+        baseURL: rootGetters['system/getRootPath'],
       })
           .then((response) => {
             const { data } = response;
@@ -99,9 +98,12 @@ export default {
         axios({
           method: 'patch',
           url: `/exercises/${id}`,
-          baseUrl: rootGetters['system/getRootPath'],
+          baseURL: rootGetters['system/getRootPath'],
           data: exerciseParams,
-          headers: rootGetters['system/getHeadersJSON'],
+          headers: {
+            'X-CSRF-Token': rootGetters['system/getToken'],
+            'Accept': 'application/json',
+          },
         })
             .then((response) => {
               const { data } = response;
@@ -126,7 +128,7 @@ export default {
         axios({
           method: 'delete',
           url: `/attachments/${attachmentId}`,
-          baseUrl: rootGetters['system/getRootPath'],
+          baseURL: rootGetters['system/getRootPath'],
           headers: rootGetters['system/getHeadersJSON'],
         })
             .then((response) => {

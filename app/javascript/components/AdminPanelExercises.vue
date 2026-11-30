@@ -1,97 +1,89 @@
 <template>
-  <div class="exercises">
-    <h1 class="text-center">Admin panel</h1>
+  <section class="exercises q-pa-md">
+    <div class="exercises__header row items-center justify-between q-mb-md">
+      <h1 class="text-h4 text-weight-medium q-my-none">Admin panel</h1>
+      <q-btn color="primary" icon="add" label="Add exercise" no-caps @click="openExerciseForm()" />
+    </div>
 
-    <table class="table exercises__list">
-      <thead class="thead-dark">
+    <q-input
+      v-model="searchFilter"
+      class="exercises__search q-mb-md"
+      outlined
+      dense
+      placeholder="Search exercises..."
+      aria-label="Search exercises"
+    >
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
+
+    <q-markup-table class="exercises__list" flat bordered>
+      <thead>
         <tr>
-          <th>#</th>
-          <th>
-            Title
-
-            <input
-              class="ml-2"
-              v-model="searchFilter"
-              type="text"
-              placeholder="Search exercises..."
-              test_id="search-input"
-            >
-          </th>
-          <th class="text-center">Image</th>
-          <th class="text-center">Actions</th>
+          <th scope="col" class="text-left">Title</th>
+          <th scope="col">Image</th>
+          <th scope="col">Actions</th>
         </tr>
       </thead>
-
-      <transition-group name="mild-float" tag="tbody">
+      <tbody>
         <tr
-          clas="exercise-row"
-          v-for="(exercise, index) in filteredExercises"
+          v-for="exercise in filteredExercises"
           :key="exercise.id"
           :data-exercise-id="exercise.id"
         >
-          <!-- INDEX -->
-          <td>{{ index + 1 }}</td>
-
-          <!-- TITLE -->
-          <td>{{ exercise.title }}</td>
-
-          <!-- IMAGE -->
-          <td class="exercise__image">
-            <span
-              v-if="exercise.image === undefined"
-              class="exercise__image-negative"
-            >
-              <i class="fas fa-2x fa-times"></i>
-            </span>
-            <span
-              v-else
-              class="exercise__image-positive"
-            >
-              <i class="fas fa-2x fa-check"></i>
-            </span>
+          <th scope="row" class="exercises__title text-left text-weight-medium">{{ exercise.title }}</th>
+          <td class="text-center" :aria-label="exercise.image ? 'Image attached' : 'No image attached'">
+            <q-icon
+              :name="exercise.image ? 'check' : 'close'"
+              :color="exercise.image ? 'positive' : 'grey-7'"
+              size="sm"
+            />
           </td>
-
-          <!-- ACTIONS -->
-          <td class="text-center">
-            <button
-              class="btn btn-primary"
-              @click="updateExerciseForm(exercise.id)"
-            >
-              Update
-            </button>
-
-            <button
-              class="btn btn-danger"
-              @click="deleteExercise(exercise)"
-            >
-              Delete
-            </button>
+          <td>
+            <div class="exercises__actions">
+              <q-btn flat dense no-caps color="primary" label="Update" @click="openExerciseForm(exercise.id)" />
+              <q-btn flat dense no-caps color="negative" label="Delete" @click="exerciseToDelete = exercise" />
+            </div>
           </td>
         </tr>
-      </transition-group>
-    </table>
-
-    <button
-      class="btn btn-primary m-4"
-      @click="openExerciseForm"
-    >
-      Add exercise
-    </button>
+        <tr v-if="filteredExercises.length === 0">
+          <td colspan="3" class="text-center text-grey-7">No exercises found</td>
+        </tr>
+      </tbody>
+    </q-markup-table>
 
     <AdminPanelExerciseForm
-      :shouldShowForm="shouldShowForm"
+      :id="exerciseId"
+      :should-show-form="shouldShowForm"
       @close-form="closeExerciseForm"
-      :id="exerciseId || newExerciseId"
     />
 
-  </div>
+    <q-dialog
+      :model-value="exerciseToDelete !== null"
+      aria-labelledby="delete-exercise-title"
+      @update:model-value="closeDeleteDialog"
+    >
+      <q-card>
+        <q-card-section>
+          <h2 id="delete-exercise-title" class="text-h6 q-my-none">Delete exercise?</h2>
+          <p class="q-mt-sm q-mb-none">{{ exerciseToDelete?.title }}</p>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn flat no-caps label="Cancel" @click="closeDeleteDialog" />
+          <q-btn flat no-caps color="negative" label="Delete" @click="deleteExercise" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+  </section>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex';
-import AdminPanelExerciseForm from './AdminPanelExerciseForm';
+import AdminPanelExerciseForm from './AdminPanelExerciseForm.vue';
 
 export default {
+  components: { AdminPanelExerciseForm },
   beforeRouteEnter(to, from, next) {
     next((vueInstance) => {
       if (vueInstance.getExercises.length === 0) {
@@ -99,93 +91,62 @@ export default {
       }
     });
   },
-  inject: ['verifyUserIsAdmin'],
   data() {
     return {
-      newExerciseId: 0,
       shouldShowForm: false,
-      exerciseId: null,
+      exerciseId: 0,
+      exerciseToDelete: null,
       searchFilter: '',
     };
   },
   methods: {
-    ...mapActions('adminPanel',
-        ['loadExercises', 'processExerciseDeletion'],
-    ),
-    ...mapActions('system',
-        ['showWrapper', 'hideWrapper', 'getRootPath'],
-    ),
-    openExerciseForm() {
+    ...mapActions('adminPanel', ['loadExercises', 'processExerciseDeletion']),
+    openExerciseForm(exerciseId = 0) {
+      this.exerciseId = exerciseId;
       this.shouldShowForm = true;
-      this.showWrapper();
     },
     closeExerciseForm() {
-      this.exerciseId = null;
+      this.exerciseId = 0;
       this.shouldShowForm = false;
-      this.hideWrapper();
     },
-    updateExerciseForm(exerciseId) {
-      this.exerciseId = exerciseId;
-      this.openExerciseForm();
+    closeDeleteDialog() {
+      this.exerciseToDelete = null;
     },
-    applySearchFilter(newFilter) {
-      this.searchFilter = newFilter;
-    },
-    deleteExercise(exercise) {
-      const { id, title } = exercise;
-      const shouldDeleteExercise = window.confirm(`Do you want to exercise ${title}?`);
-
-      if (shouldDeleteExercise) {
-        this.processExerciseDeletion(id);
-      }
+    deleteExercise() {
+      this.processExerciseDeletion(this.exerciseToDelete.id);
+      this.closeDeleteDialog();
     },
   },
   computed: {
-    ...mapGetters('adminPanel',
-        ['getExercises'],
-    ),
+    ...mapGetters('adminPanel', ['getExercises']),
     filteredExercises() {
-      const regExp = new RegExp(this.searchFilter, 'i');
+      const query = this.searchFilter.trim().toLowerCase();
 
-      return this.getExercises.filter((exercise) => {
-        return regExp.test(exercise.title);
-      });
+      return this.getExercises.filter((exercise) => exercise.title.toLowerCase().includes(query));
     },
-  },
-  components: {
-    AdminPanelExerciseForm,
   },
 };
 </script>
 
-<style lang="scss" scoped>
-.exercise-row__image {
-  width: 150px;
-  height: 150px;
+<style scoped>
+.exercises__header {
+  gap: 0.5rem 1rem;
 }
 
-.mild-float-enter {
-  transform: translateY(10px);
-  opacity: 0;
+.exercises__search {
+  max-width: 26rem;
 }
 
-.mild-float-enter-active {
-  transition: all .3s ease;
+.exercises__title {
+  min-width: 7rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.mild-float-move {
-  transition: all .5s ease-out;
-}
-
-.exercise__image {
-  text-align: center;
-}
-
-.exercise__image-positive {
-  color: green;
-}
-
-.exercise__image-negative {
-  color: red;
+.exercises__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
 }
 </style>

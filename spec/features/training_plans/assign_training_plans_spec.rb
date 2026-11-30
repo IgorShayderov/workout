@@ -18,12 +18,14 @@ feature 'User can observe his training plans', "
       click_link 'Calendar'
       find(".calendar__day[data-count='14']").click
       click_on 'Add training plan'
+      expect(page).to have_css('.q-dialog__inner:not(.q-transition--scale-enter-active) .form-wrapper')
     end
 
     scenario 'assigns training plan with valid params' do
-      select 'First program', from: 'Training program:'
-      fill_in 'Start time:', with: Time.zone.local(2020, 10, 5, 14, 0o0)
-      fill_in 'End time:', with: Time.zone.local(2020, 10, 5, 14, 30)
+      find('.training-program-select .q-field__control').click
+      find('[role="option"]', text: 'First program').click
+      fill_in 'Start time', with: Time.zone.local(2020, 10, 5, 14, 0o0)
+      fill_in 'End time', with: Time.zone.local(2020, 10, 5, 14, 30)
 
       click_on 'Assign training plan'
 
@@ -33,8 +35,9 @@ feature 'User can observe his training plans', "
     end
 
     scenario 'assigns training plan without end time' do
-      select 'First program', from: 'Training program:'
-      fill_in 'Start time:', with: Time.zone.local(2020, 10, 5, 14, 0o0)
+      find('.training-program-select .q-field__control').click
+      find('[role="option"]', text: 'First program').click
+      fill_in 'Start time', with: Time.zone.local(2020, 10, 5, 14, 0o0)
 
       click_on 'Assign training plan'
 

@@ -1,40 +1,40 @@
 <template>
-  <div class="calendar">
-    <h2 class="calendar__title">Calendar</h2>
-    <table class="calendar__board">
-      <caption class="calendar__current-date">{{ calendarData.caption }}</caption>
-      <thead class="calendar__thead">
+  <section class="calendar">
+    <h1 class="text-h4 q-mt-none q-mb-lg">
+      Calendar
+    </h1>
+
+    <q-markup-table v-if="calendarData" flat bordered class="calendar__board">
+      <caption class="q-pa-md text-weight-medium">{{ calendarData.caption }}</caption>
+      <thead>
         <tr>
-          <th
-            class="calendar__header"
-            v-for="(day, index) in weekDays"
-            :key="index"
-          >
-            {{ day }}
+          <th v-for="weekday in weekDays" :key="weekday" scope="col" :aria-label="weekday">
+            <abbr :title="weekday">{{ weekday.slice(0, 3) }}</abbr>
           </th>
         </tr>
       </thead>
 
       <tbody>
-        <tr
-          v-for="week in calendarData.weeks_count"
-          :key="week"
-        >
-          <td
-            v-for="day in calendarData.days.slice(week * daysInWeek - daysInWeek, week * daysInWeek)"
-            :key="day.day_of_month_num"
-            :data-count="day.day_of_month_num"
-            class="calendar__day"
-            :class="{ 'calendar__day_selected': day.is_current_day, 'calendar__day_past': !day.is_current_month }"
-            @click="addTrainingPlans"
-          >
-            {{ day.day_of_month_num }}
+        <tr v-for="(week, weekIndex) in weeks" :key="weekIndex">
+          <td v-for="(day, dayIndex) in week" :key="day.day_of_month_num">
+            <q-btn
+              unelevated
+              no-caps
+              :flat="!day.is_current_day"
+              :color="day.is_current_day ? 'primary' : undefined"
+              :label="day.day_of_month_num"
+              :to="dateRoute(day, weekIndex * weekDays.length + dayIndex)"
+              :data-count="day.day_of_month_num"
+              :aria-current="day.is_current_day ? 'date' : undefined"
+              class="calendar__day"
+              :class="{ 'calendar__day_past': !day.is_current_month }"
+            />
           </td>
         </tr>
       </tbody>
-    </table>
-
-  </div>
+    </q-markup-table>
+    <q-skeleton v-else bordered height="18rem" aria-label="Loading calendar" />
+  </section>
 </template>
 
 <script>
@@ -42,106 +42,75 @@ import { mapActions } from 'vuex';
 
 export default {
   created() {
-    this.loadCalendarData()
-        .then((data) => {
-          this.calendarData = data;
-        },
-        (error) => {
-          console.log(error);
-        });
+    this.loadCalendarData().then((data) => {
+      this.calendarData = data;
+    });
   },
   data() {
     return {
-      requestDat: '',
-      calendarData: {},
+      calendarData: null,
       date: new Date(),
-      daysInWeek: 7,
       weekDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      monthNames: ['January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December',
-      ],
     };
   },
   methods: {
-    ...mapActions('trainingPrograms',
-        ['loadCalendarData'],
-    ),
-    addTrainingPlans(event) {
-      const day = event.target.dataset.count;
+    ...mapActions('trainingPrograms', ['loadCalendarData']),
+    dateRoute(day, dayIndex) {
+      const firstCurrentDayIndex = this.calendarData.days.findIndex((entry) => entry.is_current_month);
+      const monthOffset = day.is_current_month ? 0 : (dayIndex < firstCurrentDayIndex ? -1 : 1);
+      const date = new Date(
+        this.date.getFullYear(),
+        this.date.getMonth() + monthOffset,
+        day.day_of_month_num,
+      );
 
-      this.$router.push({ name: 'calendarDay', params: {
-        year: this.currentYear,
-        month: this.currentMonth + 1,
-        day,
-      } });
+      return {
+        name: 'calendarDay',
+        params: { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() },
+      };
     },
   },
   computed: {
-    currentMonth() {
-      return this.date.getMonth();
-    },
-    currentYear() {
-      return this.date.getFullYear();
+    weeks() {
+      const { days, weeks_count: weekCount } = this.calendarData;
+      const daysPerWeek = this.weekDays.length;
+
+      return Array.from({ length: weekCount }, (_, index) => {
+        const start = index * daysPerWeek;
+        return days.slice(start, start + daysPerWeek);
+      });
     },
   },
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .calendar {
-  margin: 2vh 2vw;
+  max-width: 52rem;
+  margin-inline: auto;
 }
 
-.calendar__title {
+.calendar__board :deep(table) {
+  table-layout: fixed;
+}
+
+.calendar__board :deep(th),
+.calendar__board :deep(td) {
+  padding: 0.125rem;
   text-align: center;
 }
 
-.calendar__board {
-
-}
-
-.calendar__header, .calendar__day {
-
-}
-
-.calendar__current-date {
-  color: black;
-  font-weight: bold;
-}
-
-.calendar__header {
-  text-align: center;
+.calendar__board abbr {
+  text-decoration: none;
 }
 
 .calendar__day {
-  border: 1px solid black;
-  vertical-align: top;
-  text-align: right;
-  cursor: pointer;
-  padding: 5px;
-  width: 150px;
-  height: 100px;
-  font-weight: 600;
-}
-
-.calendar__day_selected:after {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 10px;
-  content: 'Current date';
-  text-decoration: underline;
-}
-
-.calendar__day_selected {
-  position: relative;
-  outline: 1px solid red;
-  outline-offset: -2px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 0;
 }
 
 .calendar__day_past {
-  opacity: 0.4;
-  font-weight: 100;
+  color: #58635d;
 }
 </style>

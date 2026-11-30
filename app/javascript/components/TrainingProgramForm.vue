@@ -1,32 +1,20 @@
 <template>
   <FormWrapper
     :errors="errors"
-    :shouldShowForm="shouldShowForm"
-    :submitTitle="'Create training program'"
+    :should-show-form="shouldShowForm"
+    submit-title="Create training program"
     @submit-form="createTrainingProgram"
     @close-form="closeForm"
   >
-    <label>Title:
-      <br>
-      <input
-        data-test-id="title"
-        class="training-program-form__title"
-        type="text"
-        v-model="formData.title"
-      >
-    </label>
-    <br>
-
-    <label>
-      Description(optional):
-      <br>
-      <textarea
-        data-test-id="description"
-        cols="30" rows="10"
-        class="training-program-form__description"
-        v-model="formData.description"
-      ></textarea>
-    </label>
+    <q-input v-model="formData.title" label="Title" data-test-id="title" outlined />
+    <q-input
+      v-model="formData.description"
+      type="textarea"
+      label="Description (optional)"
+      data-test-id="description"
+      rows="4"
+      outlined
+    />
 
     <FormLocation
       :location="formData.location"
@@ -41,8 +29,8 @@ import { mapActions } from 'vuex';
 
 import formHelpers from '../mixins/formHelpers';
 
-import FormLocation from './shared/FormLocation';
-import FormWrapper from './shared/FormWrapper';
+import FormLocation from './shared/FormLocation.vue';
+import FormWrapper from './shared/FormWrapper.vue';
 
 export default {
   mixins: [formHelpers],
@@ -68,7 +56,6 @@ export default {
 
       this.createAndSaveTrainingProgram(trainingProgramParams)
           .then(() => {
-            this.clearErrors();
             this.clearForm();
             this.closeForm();
           },
@@ -86,13 +73,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.training-program-form_description {
-  resize: none;
-}
-
-.training-program-form__exercises {
-  margin-top: 8px;
-}
-</style>

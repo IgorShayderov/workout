@@ -1,5 +1,8 @@
-<div class="text-center mt-4">
+<div>
   <h2>Log in</h2>
+  <% if alert.present? %>
+    <p role="alert"><%= alert %></p>
+  <% end %>
 
   <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
     <div class="field">

@@ -1,4 +1,4 @@
-import trainingPrograms from 'store/training_programs';
+import trainingPrograms from '@js/store/training_programs';
 
 const { getters } = trainingPrograms;
 

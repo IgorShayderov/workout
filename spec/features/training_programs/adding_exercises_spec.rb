@@ -19,7 +19,7 @@ feature 'User can add exercises to training program', "
 
     scenario 'adds exercise to program' do
       find("div.training-program[data-id='#{training_program.id}'] h5.training-program__title").click
-      find("div.training-program-exercise[data-id='#{training_program.id}']").click
+      find("button.training-program-exercise[data-id='#{exercise.id}']").click
       click_on 'Confirm'
 
       within '.program-exercises' do

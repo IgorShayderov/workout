@@ -34,7 +34,7 @@ feature 'Admin can update existing exercises', "
       end
 
       scenario 'fails to update exercise with invalid params' do
-        fill_in 'Title', with: ''
+        fill_in 'Title', with: '', fill_options: { clear: :backspace }
         click_button 'Update exercise'
 
         expect(page).to have_content 'Title can\'t be blank'

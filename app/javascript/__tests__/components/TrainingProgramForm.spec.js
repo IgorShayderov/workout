@@ -1,18 +1,15 @@
-import { mount, createLocalVue } from '@vue/test-utils';
-import Vuex from 'vuex';
-import TrainingProgramForm from 'components/TrainingProgramForm';
-
-const localVue = createLocalVue();
-
-localVue.use(Vuex);
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils';
+import { createStore } from 'vuex';
+import TrainingProgramForm from '@js/components/TrainingProgramForm.vue';
 
 describe('TrainingProgramForm component', () => {
-  const store = new Vuex.Store({
+  const createAndSaveTrainingProgram = vi.fn().mockResolvedValue({});
+  const store = createStore({
     modules: {
       trainingPrograms: {
         namespaced: true,
         actions: {
-          createAndSaveTrainingProgram: jest.fn().mockResolvedValue({}),
+          createAndSaveTrainingProgram,
         },
       },
     },
@@ -21,44 +18,49 @@ describe('TrainingProgramForm component', () => {
   let titleField;
   let descriptionField;
   let locationGym;
+  const body = new DOMWrapper(document.body);
 
-  beforeEach(() => {
+  beforeEach(async () => {
     wrapper = mount(TrainingProgramForm, {
-      propsData: {
+      attachTo: document.body,
+      props: {
         shouldShowForm: true,
       },
-      localVue,
-      store,
+      global: { plugins: [store] },
     });
+    await flushPromises();
 
-    titleField = wrapper.find('[data-test-id=\'title\']');
-    descriptionField = wrapper.find('[data-test-id=\'description\']');
-    locationGym = wrapper.find('[data-test-id=\'location\'][value=\'gym\']');
+    titleField = body.get('input[data-test-id="title"]');
+    descriptionField = body.get('textarea[data-test-id="description"]');
+    locationGym = body.findAll('[role="radio"]').find((radio) => radio.text() === 'Gym');
   });
 
   describe('fills the form', () => {
-    beforeEach(() => {
-      descriptionField.setValue('description');
-      locationGym.setChecked(true);
+    beforeEach(async () => {
+      await descriptionField.setValue('description');
+      await locationGym.trigger('click');
     });
 
     test('with valid attributes closes the form', async () => {
-      titleField.setValue('New training program');
+      await titleField.setValue('New training program');
+      await body.get('.form__btn-submit').trigger('click');
+      await flushPromises();
 
-      wrapper.vm.$emit('submit');
-      wrapper.find('.form__btn-submit').trigger('click');
-      await wrapper.vm.$nextTick();
-
-      const closeFormCalls = wrapper.emitted('close_form');
-
-      // expect(closeFormCalls).toHaveLength(1);
-      expect(true).toBe(true);
+      expect(createAndSaveTrainingProgram).toHaveBeenCalledWith(expect.anything(), {
+        title: 'New training program',
+        description: 'description',
+        location: 'gym',
+      });
+      expect(wrapper.emitted('close-form')).toHaveLength(1);
     });
 
     test('with invalid attributes shows error message', async () => {
-      titleField.setValue('');
+      createAndSaveTrainingProgram.mockRejectedValueOnce({ title: ["can't be blank"] });
+      await titleField.setValue('');
+      await body.get('.form__btn-submit').trigger('click');
+      await flushPromises();
 
-      expect(true).toBe(true);
+      expect(body.get('.errors-viewer').text()).toContain("can't be blank");
     });
   });
 });

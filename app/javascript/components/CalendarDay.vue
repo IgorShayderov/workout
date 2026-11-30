@@ -1,40 +1,48 @@
 <template>
-  <div class="calendar-day">
-    <div class="calendar-day__training-plans">
-      <p v-if="trainingPlans.length === 0">
-        No training plans
-      </p>
+  <section class="calendar-day q-pa-md">
+    <h1 class="text-h4 q-mt-none q-mb-lg">
+      Training plans
+    </h1>
 
-      <ol v-else>
-        <li
+    <div class="calendar-day__training-plans">
+      <q-banner v-if="trainingPlans.length === 0" rounded class="bg-white">
+        No training plans
+      </q-banner>
+
+      <q-list v-else bordered separator tag="ul" class="bg-white rounded-borders q-ma-none q-pa-none">
+        <q-item
           v-for="trainingPlan in trainingPlans"
           :key="trainingPlan.id"
+          tag="li"
         >
-          {{ trainingInfo(trainingPlan) }}
-        </li>
-      </ol>
+          <q-item-section>{{ trainingInfo(trainingPlan) }}</q-item-section>
+        </q-item>
+      </q-list>
     </div>
 
     <TrainingPlanForm
       :shouldShowForm="shouldShowForm"
-      @close-form="closeForm"
+      @close-form="shouldShowForm = false"
       :dateInfo="dateInfo"
     />
 
-    <button
+    <q-btn
       data-test-id="add-training-plan-btn"
-      class="btn btn-info mt-2"
-      @click="showForm"
-    >
-      Add training plan
-    </button>
-  </div>
+      unelevated
+      no-caps
+      color="primary"
+      icon="add"
+      label="Add training plan"
+      class="q-mt-md"
+      @click="shouldShowForm = true"
+    />
+  </section>
 </template>
 
 <script>
 import { mapGetters, mapActions } from 'vuex';
 
-import TrainingPlanForm from './TrainingPlanForm';
+import TrainingPlanForm from './TrainingPlanForm.vue';
 
 export default {
   props: {
@@ -62,19 +70,21 @@ export default {
     };
   },
   methods: {
-    ...mapActions('system',
-        ['showWrapper', 'hideWrapper'],
-    ),
     ...mapActions('trainingPrograms',
         ['loadTrainingPlans'],
     ),
-    showForm() {
-      this.shouldShowForm = true;
-      this.showWrapper();
+    trainingInfo(trainingPlan) {
+      const startTime = this.getTime(trainingPlan.start_time);
+      const endTime = this.getTime(trainingPlan.end_time);
+      const title = this.getTrainingProgramById(trainingPlan.training_program_id)?.title ?? '';
+
+      return `${startTime} - ${endTime} ${title}`;
     },
-    closeForm() {
-      this.shouldShowForm = false;
-      this.hideWrapper();
+    getTime(dateStr) {
+      const date = new Date(dateStr);
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+
+      return `${date.getHours()}:${minutes}`;
     },
   },
   computed: {
@@ -91,33 +101,6 @@ export default {
         year: this.year,
       };
     },
-    trainingProgramTitle(trainingProgramId) {
-      return (trainingProgramId) => {
-        return this.getTrainingProgramById(trainingProgramId).title;
-      };
-    },
-    getTime(dateStr) {
-      return (dateStr) => {
-        const date = new Date(dateStr);
-        const hours = date.getHours();
-        let minutes = date.getMinutes().toString(10);
-
-        if (minutes.length === 1) {
-          minutes += '0';
-        }
-
-        return `${hours}:${minutes}`;
-      };
-    },
-    trainingInfo() {
-      return (trainingPlan) => {
-        const startTime = this.getTime(trainingPlan.start_time);
-        const endTime = this.getTime(trainingPlan.end_time);
-        const title = this.trainingProgramTitle(trainingPlan.training_program_id);
-
-        return `${startTime} - ${endTime} ${title}`;
-      };
-    },
   },
   components: {
     TrainingPlanForm,
@@ -127,6 +110,7 @@ export default {
 
 <style scoped>
 .calendar-day {
-  margin: 2vh 2vw;
+  max-width: 52rem;
+  margin-inline: auto;
 }
 </style>

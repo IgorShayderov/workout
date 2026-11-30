@@ -1,7 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Calendar do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe '#collect_calendar_data' do
+    around do |example|
+      travel_to(Time.zone.local(2026, 11, 1)) { example.run }
+    end
+
     let!(:calendar_data) { Calendar.instance.collect_calendar_data }
 
     it 'should return hash with data' do
@@ -15,7 +21,8 @@ RSpec.describe Calendar do
     it 'should return days' do
       expect(calendar_data[:days]).to be_kind_of(Array)
       expect(calendar_data[:days].first).to be_kind_of(Hash)
-      expect(calendar_data[:days].length).to be_between(28, 42)
+      expect(calendar_data[:days].length).to eq(42)
+      expect(calendar_data[:days].map { |day| day[:day_of_week_num] }).to eq((1..7).to_a * 6)
     end
 
     it 'should return weeks count' do

@@ -1,55 +1,56 @@
 <template>
   <FormWrapper
     :errors="errors"
-    :shouldShowForm="shouldShowForm"
-    :submitTitle="submitButtonTitle"
+    :should-show-form="shouldShowForm"
+    :submit-title="submitButtonTitle"
     @submit-form="exerciseFormSubmitHandler"
     @close-form="closeForm"
   >
 
-    <label>
-      Title:
-      <br>
-      <input
-        data-test-id="title"
-        class="form__title"
-        type="text"
-        v-model="formData.title"
-      >
-    </label>
+    <q-input v-model="formData.title" label="Title" data-test-id="title" outlined />
 
-    <br>
+    <q-file
+      v-if="!currentExercise?.image"
+      v-model="formData.image"
+      label="Image"
+      name="exercise_image"
+      accept="image/*"
+      clearable
+      outlined
+    />
 
-    <label >
-      Image:
-      <br>
-      <input
-        v-if="id === 0 || currentExercise.image === undefined"
-        @change="saveImage"
-        ref="exerciseImage"
-        type="file"
-        class="form__image-attach"
-        accept="image/*"
-      >
-
-      <div v-else>
+    <div v-else>
+      <p class="text-subtitle2 q-mb-none">Image</p>
+      <div class="row items-center q-gutter-x-sm">
         <a
-          class="form__image-link"
           target="_blank"
+          rel="noopener"
           :href="currentExercise.image.url"
         >
           {{ currentExercise.image.filename }}
         </a>
-
-        <span
-          class="form__image-delete"
-          @click="deleteAttachedImage"
-        >
-          <i class="fas fa-times"></i>
-        </span>
+        <q-btn
+          icon="delete"
+          aria-label="Remove exercise image"
+          color="negative"
+          flat
+          round
+          @click="showImageRemoval = true"
+        />
       </div>
-    </label>
+    </div>
 
+    <q-dialog v-model="showImageRemoval" aria-label="Remove exercise image">
+      <q-card>
+        <q-card-section>
+          Remove {{ currentExercise?.image?.filename }}?
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn label="Cancel" flat @click="showImageRemoval = false" />
+          <q-btn label="Remove image" color="negative" unelevated @click="deleteAttachedImage" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </FormWrapper>
 </template>
 
@@ -58,13 +59,13 @@ import { mapGetters, mapActions } from 'vuex';
 
 import formHelpers from '../mixins/formHelpers';
 
-import FormWrapper from './shared/FormWrapper';
+import FormWrapper from './shared/FormWrapper.vue';
 
 export default {
   mixins: [formHelpers],
   props: {
     id: {
-      type: [Number],
+      type: Number,
       required: true,
     },
   },
@@ -74,30 +75,24 @@ export default {
         title: '',
         image: null,
       },
+      showImageRemoval: false,
     };
   },
   watch: {
-    id(newIdValue) {
-      if (newIdValue === 0) {
-        this.formData.title = '';
-
-        if (typeof this.$refs.exerciseImage !== 'undefined') {
-          this.$refs.exerciseImage.value = null;
-        }
-      } else {
-        this.formData.title = this.currentExercise.title;
-      }
+    id: {
+      immediate: true,
+      handler() {
+        this.formData.title = this.currentExercise?.title ?? '';
+        this.formData.image = null;
+        this.showImageRemoval = false;
+      },
     },
   },
   methods: {
     ...mapActions('adminPanel',
         ['createAndSaveExercise', 'updateAndSaveExercise', 'processAttachedImageDeletion'],
     ),
-    saveImage() {
-      this.formData.image = this.$refs.exerciseImage.files[0];
-    },
     cleanUpAndClose() {
-      this.clearErrors();
       this.clearForm();
       this.closeForm();
     },
@@ -123,17 +118,11 @@ export default {
       this.id > 0 ? this.updateExercise() : this.createExercise();
     },
     deleteAttachedImage() {
-      const { id, filename } = this.currentExercise.image;
-      const shouldDeleteAttachedImage = window.confirm(`Do you want to delete ${filename}?`);
-
-      if (shouldDeleteAttachedImage) {
-        this.processAttachedImageDeletion({ attachmentId: id, exercise: this.currentExercise })
-            .then(() => {
-            },
-            (errors) => {
-              this.errors = errors;
-            });
-      }
+      this.showImageRemoval = false;
+      this.processAttachedImageDeletion({ attachmentId: this.currentExercise.image.id, exercise: this.currentExercise })
+          .catch((errors) => {
+            this.errors = errors;
+          });
     },
   },
   computed: {
@@ -165,17 +154,3 @@ export default {
   },
 };
 </script>
-
-<style scoped>
-.form__title {
-  margin: 5px 0 10px 0;
-}
-
-.form__image-attach {
-  margin: 5px 0 10px 0;
-}
-
-.form__image-delete {
-  cursor: pointer;
-}
-</style>

@@ -21,12 +21,14 @@ feature 'Admin can create new exercises', "
 
       scenario 'creates exercise with valid params' do
         fill_in 'Title', with: 'The exercise'
-        attach_file 'Image', "#{Rails.root}/public/apple-touch-icon.png"
+        attach_file 'exercise_image', "#{Rails.root}/public/apple-touch-icon.png", make_visible: true
         click_button 'Create exercise'
 
         within '.exercises__list' do
           expect(page).to have_content 'The exercise'
         end
+
+        expect(Exercise.find_by!(title: 'The exercise').image).to be_attached
       end
 
       scenario 'creates exercise with invalid params' do

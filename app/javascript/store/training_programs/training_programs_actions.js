@@ -35,7 +35,7 @@ export default {
       axios({
         method: 'delete',
         url: `/training_programs/${trainingProgramId}/remove_exercise/${trainingProgramExerciseId}`,
-        baseUrl: rootGetters['system/getRootPath'],
+        baseURL: rootGetters['system/getRootPath'],
         headers: rootGetters['system/getHeadersJSON'],
       })
           .then((response) => {
@@ -62,7 +62,7 @@ export default {
       axios({
         method: 'get',
         url: '/calendar_rendering_data',
-        baseUrl: rootGetters['system/getRootPath'],
+        baseURL: rootGetters['system/getRootPath'],
       })
           .then((response) => {
             const { data } = response;
@@ -99,7 +99,7 @@ export default {
     axios({
       method: 'get',
       url: `/training_programs/${trainingProgramId}/comments`,
-      baseUrl: rootGetters['system/getRootPath'],
+      baseURL: rootGetters['system/getRootPath'],
     })
         .then((response) => {
           const { data } = response;

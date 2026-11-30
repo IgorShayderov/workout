@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import ErrorsViewer from 'components/ErrorsViewer';
+import ErrorsViewer from '@js/components/ErrorsViewer.vue';
 
 describe('ErrorsViewer component', () => {
   let error;
@@ -8,7 +8,8 @@ describe('ErrorsViewer component', () => {
   beforeEach(() => {
     error = 'Title can\'t be blank';
     wrapper = mount(ErrorsViewer, {
-      propsData: {
+      attachTo: document.body,
+      props: {
         errors: [],
       },
     });

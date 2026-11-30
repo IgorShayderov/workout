@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils';
-import FormLocation from 'components/shared/FormLocation';
+import FormLocation from '@js/components/shared/FormLocation.vue';
 
 const mountOptions = {
-  propsData: {
+  props: {
     location: 'gym',
   },
 };
@@ -15,43 +15,19 @@ describe('FormLocation component', () => {
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
-  test('there are 2 locations', () => {
-    const expected = 2;
-
-    const result = wrapper.findAll('.form-location__radio-btn').length;
-
-    expect(result).toBe(expected);
-  });
-
-  test('exists', () => {
-    const expected = true;
-
-    const gymCheckbox = wrapper.find('.form-location__radio-btn[value=\'gym\']');
-    const result = gymCheckbox.exists();
-
-    expect(result).toBe(expected);
-  });
-
-  test('renders location title', async () => {
-    const expected = 'Gym';
-
-    await wrapper.setProps({ location: 'gym' });
-
-    const gymCheckbox = wrapper.findComponent({ ref: 'gym-checkbox' });
-    const result = gymCheckbox.text();
-
-    expect(result).toBe(expected);
+  test('renders both locations', () => {
+    expect(wrapper.findAll('[role="radio"]').map((radio) => radio.text())).toEqual(['Gym', 'Outdoors']);
   });
 
   test('on change emits change-location', async () => {
-    const gymCheckbox = wrapper.find('.form-location__radio-btn[value=\'gym\']');
+    const [gymRadio] = wrapper.findAll('[role="radio"]');
     const expected = 'gym';
 
     await wrapper.setProps({ location: 'outdoors' });
-    await gymCheckbox.setChecked();
+    await gymRadio.trigger('click');
 
     const [result] = wrapper.emitted('change-location')[0];
 
@@ -59,14 +35,14 @@ describe('FormLocation component', () => {
   });
 
   test.each([
-    [true, 'gym'],
-    [false, 'outdoors'],
-  ])('checkbox checked is %s', async (expected, location) => {
-    const gymCheckbox = wrapper.find('.form-location__radio-btn[value=\'gym\']');
+    ['true', 'gym'],
+    ['false', 'outdoors'],
+  ])('Gym is selected %s', async (expected, location) => {
+    const [gymRadio] = wrapper.findAll('[role="radio"]');
 
     await wrapper.setProps({ location });
 
-    const result = gymCheckbox.element.checked;
+    const result = gymRadio.attributes('aria-checked');
 
     expect(result).toBe(expected);
   });

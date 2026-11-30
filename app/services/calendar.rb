@@ -23,9 +23,7 @@ class Calendar
   end
 
   def calc_wday_from_monday(wday)
-    remainder = (wday - 1) % 7
-
-    remainder.zero? ? remainder : remainder + 1
+    (wday - MONDAY) % WEEK_DAYS_COUNT + MONDAY
   end
 
   def calendar_representation_days
@@ -61,9 +59,10 @@ class Calendar
     day_of_month = Time.zone.local(@current_date.year, @current_date.month, @all_days.send(day_position)[:day_of_month_num])
 
     (1..days_of_month).each do |day_num|
+      date_for_day = day_of_month.public_send(arithmetic_operation, day_num.days)
       @all_days.send(array_operation, {
-                       day_of_week_num: day_of_month.wday.send(arithmetic_operation, day_num),
-                       day_of_month_num: day_of_month.send(arithmetic_operation, day_num.day).day,
+                       day_of_week_num: calc_wday_from_monday(date_for_day.wday),
+                       day_of_month_num: date_for_day.day,
                        is_current_day: false,
                        is_current_month: false
                      })

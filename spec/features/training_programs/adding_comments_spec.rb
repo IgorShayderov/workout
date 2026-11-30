@@ -32,8 +32,7 @@ feature 'User can add comments to training program', "
       find("div.training-program[data-id='#{training_program.id}'] h5.training-program__title").click
 
       click_on 'Add new comment'
-      fill_in 'New comment:', with: ''
-      click_on 'Add comment'
+      click_button 'Add comment'
 
       within '.errors-viewer' do
         expect(page).to have_content "Body can't be blank"

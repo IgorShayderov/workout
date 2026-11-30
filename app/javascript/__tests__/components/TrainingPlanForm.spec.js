@@ -1,11 +1,8 @@
-import { mount, createLocalVue } from '@vue/test-utils';
-import TrainingPlanForm from 'components/TrainingPlanForm';
-import FormWrapper from 'components/shared/FormWrapper';
-import Vuex from 'vuex';
-
-const localVue = createLocalVue();
-
-localVue.use(Vuex);
+import { flushPromises, mount } from '@vue/test-utils';
+import TrainingPlanForm from '@js/components/TrainingPlanForm.vue';
+import FormWrapper from '@js/components/shared/FormWrapper.vue';
+import { QSelect } from 'quasar';
+import { createStore } from 'vuex';
 
 const modules = {
   trainingPrograms: {
@@ -13,10 +10,10 @@ const modules = {
   },
 };
 const getters = {
-  'trainingPrograms/getTrainingPrograms': jest.fn(),
+  'trainingPrograms/getTrainingPrograms': vi.fn(() => []),
 };
 const actions = {
-  'trainingPrograms/saveTrainingPlan': jest.fn(),
+  'trainingPrograms/saveTrainingPlan': vi.fn(),
 };
 const vuexOptions = {
   modules,
@@ -24,8 +21,7 @@ const vuexOptions = {
   actions,
 };
 const mountOptions = {
-  localVue,
-  propsData: {
+  props: {
     dateInfo: {
       year: 0,
       month: 0,
@@ -37,13 +33,13 @@ const mountOptions = {
 
 describe('TrainingPlanForm component', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('on close-form event', () => {
     test('emit close form', () => {
-      const store = new Vuex.Store(vuexOptions);
-      const wrapper = mount(TrainingPlanForm, { ...mountOptions, store });
+      const store = createStore(vuexOptions);
+      const wrapper = mount(TrainingPlanForm, { ...mountOptions, global: { plugins: [store] } });
       const expected = 1;
 
       const formWrapper = wrapper.findComponent(FormWrapper);
@@ -57,60 +53,42 @@ describe('TrainingPlanForm component', () => {
   });
 
   describe('on submit-form event', () => {
-    test('assigns training plan', () => {
-      return new Promise((done) => {
-        actions['trainingPrograms/saveTrainingPlan'].mockReturnValue(Promise.resolve());
+    test('assigns training plan', async () => {
+      actions['trainingPrograms/saveTrainingPlan'].mockResolvedValue();
 
-        const store = new Vuex.Store(vuexOptions);
-        const wrapper = mount(TrainingPlanForm, { ...mountOptions, store });
-        const expected = 1;
+      const store = createStore(vuexOptions);
+      const wrapper = mount(TrainingPlanForm, { ...mountOptions, global: { plugins: [store] } });
+      const formWrapper = wrapper.findComponent(FormWrapper);
 
-        const formWrapper = wrapper.findComponent(FormWrapper);
+      await wrapper.setData({ formData: { selectedTrainingProgramId: '_' } });
+      formWrapper.vm.$emit('submit-form');
+      await flushPromises();
 
-        wrapper.setData({ formData: { selectedTrainingProgramId: '_' } });
-        formWrapper.vm.$emit('submit-form');
-
-        const result = actions['trainingPrograms/saveTrainingPlan'].mock.calls.length;
-
-        wrapper.vm.$nextTick(() => {
-          expect(result).toBe(expected);
-          done();
-        });
-      });
+      expect(actions['trainingPrograms/saveTrainingPlan']).toHaveBeenCalledTimes(1);
     });
 
     test('adds error', () => {
-      return new Promise((done) => {
-        actions['trainingPrograms/saveTrainingPlan'].mockReturnValue(Promise.resolve());
+      const store = createStore(vuexOptions);
+      const wrapper = mount(TrainingPlanForm, { ...mountOptions, global: { plugins: [store] } });
+      const formWrapper = wrapper.findComponent(FormWrapper);
 
-        const store = new Vuex.Store(vuexOptions);
-        const wrapper = mount(TrainingPlanForm, { ...mountOptions, store });
-        const expected = 'can\'t be blank';
+      formWrapper.vm.$emit('submit-form');
 
-        const formWrapper = wrapper.findComponent(FormWrapper);
-
-        formWrapper.vm.$emit('submit-form');
-
-        const result = wrapper.vm.errors.training_program;
-
-        wrapper.vm.$nextTick(() => {
-          expect(result).toContain(expected);
-          done();
-        });
-      });
+      expect(wrapper.vm.errors.training_program).toContain("can't be blank");
     });
   });
 
-  test('shows training programs titles in select', () => {
-    getters['trainingPrograms/getTrainingPrograms'].mockReturnValue([{ title: 'My program' }]);
+  test('uses training program titles and ids for the selection', async () => {
+    const trainingPrograms = [{ id: 1, title: 'My program' }];
+    getters['trainingPrograms/getTrainingPrograms'].mockReturnValue(trainingPrograms);
 
-    const store = new Vuex.Store(vuexOptions);
-    const wrapper = mount(TrainingPlanForm, { ...mountOptions, store });
-    const expected = 'My program';
+    const store = createStore(vuexOptions);
+    const wrapper = mount(TrainingPlanForm, { ...mountOptions, global: { plugins: [store] } });
+    await flushPromises();
 
-    const trainingProgramSelect = wrapper.find('[data-test-id=\'training-program-select\']');
-    const result = trainingProgramSelect.text();
-
-    expect(result).toBe(expected);
+    const trainingProgramSelect = wrapper.getComponent(QSelect);
+    expect(trainingProgramSelect.props('options')).toEqual(trainingPrograms);
+    expect(trainingProgramSelect.props('optionLabel')).toBe('title');
+    expect(trainingProgramSelect.props('optionValue')).toBe('id');
   });
 });

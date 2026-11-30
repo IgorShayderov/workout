@@ -1,43 +1,51 @@
 <template>
-  <div class="user-profile">
-    <div class="user-profile__avatar">
+  <section class="user-profile q-pa-md">
+    <h1 class="text-h4 q-mt-none q-mb-lg">
+      Profile
+    </h1>
 
-    </div>
-
-    <div class="user-profile__info">
-      <p>Name: {{ userInfo.name }}</p>
-      <p>E-mail: {{ userInfo.email }}</p>
-    </div>
-  </div>
+    <q-card flat bordered>
+      <q-list separator>
+        <q-item>
+          <q-item-section avatar>
+            <q-icon name="person" color="primary" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label caption>Name</q-item-label>
+            <q-item-label class="user-profile__value">{{ userInfo.name }}</q-item-label>
+          </q-item-section>
+        </q-item>
+        <q-item>
+          <q-item-section avatar>
+            <q-icon name="mail" color="primary" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label caption>E-mail</q-item-label>
+            <q-item-label class="user-profile__value">{{ userInfo.email }}</q-item-label>
+          </q-item-section>
+        </q-item>
+      </q-list>
+    </q-card>
+  </section>
 </template>
 
 <script>
 import { mapGetters } from 'vuex';
 
 export default {
-  methods: {
-  },
   computed: {
-    ...mapGetters('system',
-        [ 'getUserInfo' ],
-    ),
-    userInfo() {
-      return this.getUserInfo;
-    },
+    ...mapGetters('system', { userInfo: 'getUserInfo' }),
   },
 };
 </script>
 
 <style scoped>
 .user-profile {
-  margin: 0 2vw;
-  display: flex;
+  max-width: 36rem;
+  margin-inline: auto;
 }
 
-.user-profile__avatar {
-  margin: 0 1vw;
-  border: 1px solid black;
-  width: 200px;
-  height: 300px;
+.user-profile__value {
+  overflow-wrap: anywhere;
 }
 </style>

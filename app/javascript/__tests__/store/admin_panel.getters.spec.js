@@ -1,4 +1,4 @@
-import adminPanel from 'store/admin_panel';
+import adminPanel from '@js/store/admin_panel';
 
 const { getters } = adminPanel;
 

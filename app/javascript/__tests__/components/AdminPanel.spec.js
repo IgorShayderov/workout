@@ -1,23 +1,19 @@
-import { mount, createLocalVue } from '@vue/test-utils';
-import AdminPanel from 'components/AdminPanel';
-import Vuex from 'vuex';
-import flushPromises from 'flush-promises';
-
-const localVue = createLocalVue();
-
-localVue.use(Vuex);
+import { flushPromises, mount } from '@vue/test-utils';
+import AdminPanel from '@js/components/AdminPanel.vue';
+import { createStore } from 'vuex';
 
 const $router = {
-  push: jest.fn(),
+  push: vi.fn(),
 };
-const mountOptions = {
-  localVue,
+const showFlashMessage = vi.fn();
+const globalOptions = {
   mocks: {
     $router,
   },
   stubs: {
     'router-view': true,
   },
+  provide: { showFlashMessage },
 };
 const modules = {
   system: {
@@ -25,10 +21,10 @@ const modules = {
   },
 };
 const actions = {
-  'system/isUserAdmin': jest.fn(),
+  'system/isUserAdmin': vi.fn(),
 };
 const getters = {
-  'system/getUserInfo': jest.fn(),
+  'system/getUserInfo': vi.fn(),
 };
 const storeOptions = {
   modules,
@@ -38,7 +34,7 @@ const storeOptions = {
 
 describe('AdminPanel component', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('if user is not admin', () => {
@@ -47,11 +43,11 @@ describe('AdminPanel component', () => {
     beforeEach(() => {
       actions['system/isUserAdmin'].mockReturnValue(Promise.resolve());
 
-      const store = new Vuex.Store(storeOptions);
+      const store = createStore(storeOptions);
 
-      wrapper = mount(AdminPanel, { ...mountOptions, store });
+      wrapper = mount(AdminPanel, { global: { ...globalOptions, plugins: [store] } });
 
-      const next = jest.fn((callback) => callback(wrapper.vm));
+      const next = vi.fn((callback) => callback(wrapper.vm));
 
       AdminPanel.beforeRouteEnter.call(wrapper.vm, undefined, undefined, next);
     });
@@ -71,9 +67,7 @@ describe('AdminPanel component', () => {
 
       await flushPromises();
 
-      const result = wrapper.vm.$root.__emitted['flash-message'][0][0];
-
-      expect(result).toBe(expected);
+      expect(showFlashMessage).toHaveBeenCalledWith(expected);
     });
   });
 
@@ -81,9 +75,9 @@ describe('AdminPanel component', () => {
     test('doesn\'t navigate to root', async () => {
       actions['system/isUserAdmin'].mockReturnValue(Promise.resolve(true));
 
-      const store = new Vuex.Store(storeOptions);
-      const wrapper = mount(AdminPanel, { ...mountOptions, store });
-      const next = jest.fn((callback) => callback(wrapper.vm));
+      const store = createStore(storeOptions);
+      const wrapper = mount(AdminPanel, { global: { ...globalOptions, plugins: [store] } });
+      const next = vi.fn((callback) => callback(wrapper.vm));
 
       AdminPanel.beforeRouteEnter.call(wrapper.vm, undefined, undefined, next);
 

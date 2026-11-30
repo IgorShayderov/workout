@@ -1,57 +1,33 @@
 <template>
-  <div
-    v-show="shouldShowErrors"
-    class="errors-viewer alert alert-danger"
+  <q-banner
+    v-show="messages.length"
+    class="errors-viewer bg-red-1 text-negative"
+    role="alert"
+    rounded
   >
-    <h4>Errors encountered:</h4>
-    <div
-      class="errors-viewer__errors"
-      v-html="handledErrors"
-    >
-    </div>
-  </div>
+    <strong>Errors encountered</strong>
+    <ul class="errors-viewer__errors">
+      <li v-for="(message, index) in messages" :key="index">{{ message }}</li>
+    </ul>
+  </q-banner>
 </template>
 
 <script>
 export default {
   props: {
     errors: {
-      type: [ Object, Array ],
+      type: [Object, Array],
       required: true,
     },
   },
   computed: {
-    shouldShowErrors() {
-      if (Array.isArray(this.errors)) {
-        return this.errors.length;
-      }
+    messages() {
+      if (Array.isArray(this.errors)) return this.errors;
 
-      return Object.keys(this.errors).length;
-    },
-    handleErrorsArray() {
-      return (errors) => {
-        return errors.join('<br>');
-      };
-    },
-    handleErrorsObject() {
-      return (errors) => {
-        return Object.keys(errors).reduce((finalMessage, errorKey) => {
-          finalMessage += `${errorKey[0].toUpperCase() + errorKey.substring(1).replace('_', ' ')} `;
-
-          errors[errorKey].forEach((errorMessage) => {
-            finalMessage += `${errorMessage}<br>`;
-          });
-
-          return finalMessage;
-        }, '');
-      };
-    },
-    handledErrors() {
-      if (Array.isArray(this.errors) && this.errors.length > 0) {
-        return this.handleErrorsArray(this.errors);
-      }
-
-      return this.handleErrorsObject(this.errors);
+      return Object.entries(this.errors).flatMap(([field, errors]) => {
+        const label = field.charAt(0).toUpperCase() + field.slice(1).replaceAll('_', ' ');
+        return errors.map((error) => `${label} ${error}`);
+      });
     },
   },
 };
@@ -59,6 +35,11 @@ export default {
 
 <style scoped>
 .errors-viewer {
-  margin: 2vh 0;
+  margin-block: 0.75rem;
+}
+
+.errors-viewer__errors {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.25rem;
 }
 </style>

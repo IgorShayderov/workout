@@ -1,15 +1,15 @@
-import TrainingProgramsBoard from '@js/components/TrainingProgramsBoard';
-import TrainingProgramExercises from '@js/components/TrainingProgramExercises';
-import UserProfile from '@js/components/UserProfile';
-import TheCalendar from '@js/components/TheCalendar';
-import CalendarDay from '@js/components/CalendarDay';
-import AdminPanel from '@js/components/AdminPanel';
-import AdminPanelExercises from '@js/components/AdminPanelExercises';
-import E404 from '@js/components/E404';
+import TrainingProgramsBoard from '@js/components/TrainingProgramsBoard.vue';
+import TrainingProgramExercises from '@js/components/TrainingProgramExercises.vue';
+import UserProfile from '@js/components/UserProfile.vue';
+import TheCalendar from '@js/components/TheCalendar.vue';
+import CalendarDay from '@js/components/CalendarDay.vue';
+import AdminPanel from '@js/components/AdminPanel.vue';
+import AdminPanelExercises from '@js/components/AdminPanelExercises.vue';
+import E404 from '@js/components/E404.vue';
 
 export default [
   {
-    path: '',
+    path: '/',
     component: TrainingProgramsBoard,
     name: 'root',
   },
@@ -48,7 +48,7 @@ export default [
     ],
   },
   {
-    path: '*',
+    path: '/:pathMatch(.*)',
     component: E404,
   },
 ];

@@ -29,12 +29,10 @@
 /config/master.key
 /config/database.yml
 
-/public/packs
-/public/packs-test
+/public/vite
+/public/vite-dev
+/public/vite-test
 /node_modules
-/yarn-error.log
-yarn-debug.log*
-.yarn-integrity
 
 # Ignore secret information
 .env
@@ -50,3 +48,5 @@ yarn-debug.log*
 
 # spec-statuses
 spec/examples.txt
+
+.DS_Store

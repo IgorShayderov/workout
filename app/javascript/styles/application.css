@@ -1,0 +1,77 @@
+:root {
+  --q-primary: #25634f;
+  --q-secondary: #334b77;
+  --q-accent: #e2a24a;
+  color-scheme: light;
+}
+
+body {
+  background: #f3f6f4;
+  color: #192820;
+  font-family: system-ui, sans-serif;
+}
+
+.workout-header {
+  padding-top: env(safe-area-inset-top);
+  background: #fff;
+  color: #192820;
+}
+
+.workout-page {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem) max(1rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.auth-page {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+.auth-card {
+  width: min(100%, 26rem);
+  padding: 1.5rem;
+  border: 1px solid #d9e3dd;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.auth-card h2 {
+  margin-top: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.auth-card .field,
+.auth-card .actions {
+  margin-block: 1rem;
+}
+
+.auth-card .field input:not([type="checkbox"]):not([type="hidden"]) {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid #788981;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.auth-card :is(input[type="submit"], button) {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--q-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-card a {
+  color: var(--q-primary);
+}
